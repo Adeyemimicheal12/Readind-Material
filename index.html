@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Frontend Mastery — JS & React</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --accent3: #5cfcb8;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --code-bg: #0d0d14;
+    --yellow: #fcd45c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 270px;
+    min-width: 270px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .sidebar-logo span { color: var(--accent); }
+  .sidebar-logo p { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+  .sidebar-section { padding: 8px 24px 4px; }
+  .sidebar-section-label {
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--muted);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .sidebar-item:hover { background: var(--card); color: var(--text); }
+  .sidebar-item.active { background: rgba(124,92,252,0.15); color: var(--accent); font-weight: 600; }
+  .sidebar-item .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border); flex-shrink: 0;
+  }
+  .sidebar-item.active .dot { background: var(--accent); }
+  .sidebar-item.done .dot { background: var(--accent3); }
+  .sidebar-item.done { color: var(--accent3); }
+
+  .progress-bar-wrap { padding: 16px 24px; margin-top: auto; border-top: 1px solid var(--border); }
+  .progress-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width 0.4s ease; }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; }
+
+  .section-page { display: none; padding: 48px 56px; max-width: 900px; }
+  .section-page.active { display: block; }
+
+  .page-header { margin-bottom: 40px; }
+  .page-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+  .tag-js { background: rgba(252,212,92,0.12); color: var(--yellow); }
+  .tag-react { background: rgba(92,252,184,0.12); color: var(--accent3); }
+  .tag-css { background: rgba(252,92,125,0.12); color: var(--accent2); }
+  .tag-core { background: rgba(124,92,252,0.12); color: var(--accent); }
+
+  .page-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .page-header p { color: var(--muted); font-size: 0.95rem; max-width: 600px; }
+
+  /* CONCEPTS */
+  .concept {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .concept h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .concept h3 .icon { font-size: 1.1rem; }
+  .concept p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+
+  /* CODE BLOCKS */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .const { color: var(--accent3); }
+  .punct { color: #89ddff; }
+
+  /* EXERCISES */
+  .exercise {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 20px 24px;
+    margin-top: 16px;
+  }
+  .exercise-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .exercise p { font-size: 0.87rem; color: var(--text); margin-bottom: 14px; }
+
+  .editor-wrap { position: relative; }
+  .editor-wrap textarea {
+    width: 100%;
+    min-height: 130px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    padding: 14px 16px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .editor-wrap textarea:focus { border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-run { background: var(--accent); color: #fff; }
+  .btn-run:hover { background: #9b7dff; }
+  .btn-hint { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-hint:hover { color: var(--text); border-color: var(--muted); }
+  .btn-solution { background: transparent; color: var(--accent2); border: 1px solid rgba(252,92,125,0.3); }
+  .btn-solution:hover { background: rgba(252,92,125,0.08); }
+
+  .output {
+    margin-top: 10px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    min-height: 38px;
+    color: var(--accent3);
+    white-space: pre-wrap;
+    display: none;
+  }
+  .output.show { display: block; }
+  .output.error { color: var(--accent2); }
+  .output.success { color: var(--accent3); }
+
+  .hint-box {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 16px;
+    background: rgba(252,212,92,0.05);
+    border: 1px solid rgba(252,212,92,0.2);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--yellow);
+  }
+  .hint-box.show { display: block; }
+
+  /* QUIZ */
+  .quiz {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin: 20px 0;
+  }
+  .quiz-q { font-size: 0.9rem; font-weight: 600; margin-bottom: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct { border-color: var(--accent3); background: rgba(92,252,184,0.08); color: var(--accent3); }
+  .quiz-opt.wrong { border-color: var(--accent2); background: rgba(252,92,125,0.08); color: var(--accent2); }
+  .quiz-feedback { font-size: 0.82rem; margin-top: 10px; color: var(--muted); display: none; }
+  .quiz-feedback.show { display: block; }
+
+  /* CHEAT SHEET */
+  .cheatsheet { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .cs-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .cs-card h4 { font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+  .cs-card pre { margin: 0; font-size: 0.72rem; }
+
+  /* DONE BUTTON */
+  .mark-done-row { margin-top: 32px; display: flex; align-items: center; gap: 14px; }
+  .btn-done {
+    background: transparent;
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-done:hover { background: rgba(92,252,184,0.08); }
+  .btn-done.marked { background: rgba(92,252,184,0.12); }
+  .done-msg { font-size: 0.8rem; color: var(--accent3); display: none; }
+  .done-msg.show { display: block; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* WELCOME */
+  .welcome-hero {
+    background: linear-gradient(135deg, rgba(124,92,252,0.1), rgba(252,92,125,0.05));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,92,252,0.2), transparent 70%);
+  }
+  .welcome-hero h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.03em;
+  }
+  .welcome-hero p { color: var(--muted); font-size: 0.9rem; max-width: 520px; }
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .roadmap-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .roadmap-step .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .roadmap-step h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+  .roadmap-step p { font-size: 0.75rem; color: var(--muted); }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .section-page { padding: 28px 20px; }
+    .cheatsheet { grid-template-columns: 1fr; }
+    .roadmap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Frontend <span>Mastery</span></h1>
+    <p>JS & React — Practice Guide</p>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Start Here</div>
+    <button class="sidebar-item active" onclick="goto('welcome',this)"><span class="dot"></span>Overview & Roadmap</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">JavaScript</div>
+    <button class="sidebar-item" onclick="goto('js-basics',this)"><span class="dot"></span>Variables & Types</button>
+    <button class="sidebar-item" onclick="goto('js-functions',this)"><span class="dot"></span>Functions & Scope</button>
+    <button class="sidebar-item" onclick="goto('js-arrays',this)"><span class="dot"></span>Arrays & Objects</button>
+    <button class="sidebar-item" onclick="goto('js-async',this)"><span class="dot"></span>Async / Promises</button>
+    <button class="sidebar-item" onclick="goto('js-es6',this)"><span class="dot"></span>ES6+ Features</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">React</div>
+    <button class="sidebar-item" onclick="goto('react-intro',this)"><span class="dot"></span>Components & JSX</button>
+    <button class="sidebar-item" onclick="goto('react-hooks',this)"><span class="dot"></span>Hooks Deep Dive</button>
+    <button class="sidebar-item" onclick="goto('react-patterns',this)"><span class="dot"></span>Patterns & Architecture</button>
+    <button class="sidebar-item" onclick="goto('react-performance',this)"><span class="dot"></span>Performance</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">CSS & Browser</div>
+    <button class="sidebar-item" onclick="goto('css-layout',this)"><span class="dot"></span>Flexbox & Grid</button>
+    <button class="sidebar-item" onclick="goto('browser-dom',this)"><span class="dot"></span>DOM & Browser APIs</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Reference</div>
+    <button class="sidebar-item" onclick="goto('cheatsheet',this)"><span class="dot"></span>Cheat Sheets</button>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progress</span><span id="prog-text">0 / 11</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ===== WELCOME ===== -->
+<div id="welcome" class="section-page active">
+  <div class="welcome-hero">
+    <h2>Learn by Doing 🚀</h2>
+    <p>This guide takes you from JavaScript fundamentals to advanced React patterns through concepts, live coding exercises, and quizzes. Work through each section in order.</p>
+    <div class="roadmap">
+      <div class="roadmap-step"><div class="num">01</div><h4>JavaScript Core</h4><p>Variables, functions, arrays, async, ES6+</p></div>
+      <div class="roadmap-step"><div class="num">02</div><h4>React</h4><p>Components, hooks, patterns, performance</p></div>
+      <div class="roadmap-step"><div class="num">03</div><h4>Browser & CSS</h4><p>DOM APIs, layout, styling</p></div>
+    </div>
+  </div>
+  <div class="concept">
+    <h3><span class="icon">📋</span> How to use this guide</h3>
+    <p>Each section has <strong style="color:var(--text)">concept explanations</strong>, <strong style="color:var(--text)">code examples</strong>, <strong style="color:var(--text)">live exercises</strong> (you type and run code), and <strong style="color:var(--text)">quizzes</strong>. Use the sidebar to navigate. Mark sections done to track progress.</p>
+  </div>
+  <div class="concept">
+    <h3><span class="icon">💡</span> Tips for learning</h3>
+    <p>Don't just read — type every code example yourself. Break things on purpose. If an exercise is easy, try extending it. Use the hint button only after you've genuinely tried.</p>
+  </div>
+</div>
+
+<!-- ===== JS BASICS ===== -->
+<div id="js-basics" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-js">JavaScript</span>
+    <h2>Variables & Types</h2>
+    <p>Understand how JavaScript stores and handles data — the foundation of everything.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">📦</span> var vs let vs const</h3>
+    <p><code style="color:var(--accent)">Var</code> is function-scoped and hoisted (avoid it). <code style="color:var(--accent)">Let</code> is block-scoped and reassignable. <code style="color:var(--accent)">Const</code> is block-scoped and cannot be reassigned (but objects/arrays are still mutable).</p>
+<pre><span class="kw">const</span> <span class="const">name</span> <span class="punct">=</span> <span class="str">"Ada"</span><span class="punct">;</span>        <span class="cmt">// can't reassign</span>
+<span class="kw">let</span> <span class="const">age</span> <span class="punct">=</span> <span class="num">25</span><span class="punct">;</span>             <span class="cmt">// can reassign</span>
+age <span class="punct">=</span> <span class="num">26</span><span class="punct">;</span>                  <span class="cmt">// ✅ fine</span>
+
+<span class="kw">const</span> <span class="const">user</span> <span class="punct">= {</span> <span class="fn">name</span><span class="punct">:</span> <span class="str">"Ada"</span> <span class="punct">};</span>
+user<span class="punct">.</span>name <span class="punct">=</span> <span class="str">"Grace"</span><span class="punct">;</span>       <span class="cmt">// ✅ object properties can change</span>
+<span class="cmt">// user = {}              // ❌ can't reassign the variable</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🔢</span> Types & Type Coercion</h3>
+    <p>JS has 7 primitive types: <code style="color:var(--accent)">string</code>, <code style="color:var(--accent)">number</code>, <code style="color:var(--accent)">boolean</code>, <code style="color:var(--accent)">null</code>, <code style="color:var(--accent)">undefined</code>, <code style="color:var(--accent)">symbol</code>, <code style="color:var(--accent)">bigint</code>. Use <code style="color:var(--accent)">===</code> (strict equality) always — it doesn't coerce types.</p>
+<pre><span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="num">1</span> <span class="punct">==</span> <span class="str">"1"</span><span class="punct">);</span>    <span class="cmt">// true  — BAD (coercion)</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="num">1</span> <span class="punct">===</span> <span class="str">"1"</span><span class="punct">);</span>   <span class="cmt">// false — GOOD (strict)</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="kw">typeof</span> <span class="kw">null</span><span class="punct">);</span> <span class="cmt">// "object" — a known JS quirk!</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="kw">typeof</span> <span class="kw">undefined</span><span class="punct">);</span> <span class="cmt">// "undefined"</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 1</div>
+    <p>Declare a <code>const</code> object called <code>person</code> with <code>name</code> and <code>age</code>. Then log: <code>"Hi, I'm [name] and I'm [age] years old."</code> using a template literal.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-js1" spellcheck="false">// Write your code here
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-run" onclick="runEx('ex-js1','out-js1')">▶ Run</button>
+      <button class="btn btn-hint" onclick="showHint('hint-js1')">Hint</button>
+      <button class="btn btn-solution" onclick="setSolution('ex-js1',`const person = { name: 'Grace', age: 28 };\nconsole.log(\`Hi, I'm \${person.name} and I'm \${person.age} years old.\`);`)">Solution</button>
+    </div>
+    <div class="hint-box" id="hint-js1">Use backticks for template literals: <code>`Hello ${variable}`</code>. Access object properties with dot notation: <code>person.name</code></div>
+    <div class="output" id="out-js1"></div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q">What does <code>typeof null</code> return in JavaScript?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="quiz(this,'wrong','It returns "null" — wrong! This is a famous JS bug. null is a primitive, but typeof null === "object".')">null</div>
+      <div class="quiz-opt" onclick="quiz(this,'correct','Correct! typeof null === "object" is a well-known JavaScript quirk/bug from its early days.')">object</div>
+      <div class="quiz-opt" onclick="quiz(this,'wrong','Not undefined — typeof undefined gives "undefined".')">undefined</div>
+    </div>
+    <div class="quiz-feedback" id="qf1"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('js-basics',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-js-basics">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== JS FUNCTIONS ===== -->
+<div id="js-functions" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-js">JavaScript</span>
+    <h2>Functions & Scope</h2>
+    <p>Functions are first-class citizens in JS. Master closures and scope to unlock advanced patterns.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🔧</span> Function Declarations vs Arrow Functions</h3>
+<pre><span class="cmt">// Declaration (hoisted)</span>
+<span class="kw">function</span> <span class="fn">greet</span><span class="punct">(</span>name<span class="punct">) {</span>
+  <span class="kw">return</span> <span class="str">`Hello, </span><span class="punct">${</span>name<span class="punct">}</span><span class="str">!`</span><span class="punct">;</span>
+<span class="punct">}</span>
+
+<span class="cmt">// Arrow function (not hoisted, no own 'this')</span>
+<span class="kw">const</span> <span class="const">greet</span> <span class="punct">=</span> <span class="punct">(</span>name<span class="punct">) =></span> <span class="str">`Hello, </span><span class="punct">${</span>name<span class="punct">}</span><span class="str">!`</span><span class="punct">;</span>
+
+<span class="cmt">// Implicit return (one-liner)</span>
+<span class="kw">const</span> <span class="const">double</span> <span class="punct">=</span> n <span class="punct">=></span> n <span class="punct">*</span> <span class="num">2</span><span class="punct">;</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🔒</span> Closures</h3>
+    <p>A closure is a function that <em>remembers</em> variables from its outer scope even after that scope has returned. This is one of JS's most powerful features.</p>
+<pre><span class="kw">function</span> <span class="fn">makeCounter</span><span class="punct">() {</span>
+  <span class="kw">let</span> <span class="const">count</span> <span class="punct">=</span> <span class="num">0</span><span class="punct">;</span>           <span class="cmt">// private variable</span>
+  <span class="kw">return</span> <span class="punct">() => {</span>
+    count<span class="punct">++;</span>
+    <span class="kw">return</span> count<span class="punct">;</span>
+  <span class="punct">};</span>
+<span class="punct">}</span>
+<span class="kw">const</span> <span class="const">counter</span> <span class="punct">=</span> <span class="fn">makeCounter</span><span class="punct">();</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="fn">counter</span><span class="punct">());</span> <span class="cmt">// 1</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="fn">counter</span><span class="punct">());</span> <span class="cmt">// 2</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 2</div>
+    <p>Write a function <code>makeMultiplier(factor)</code> that returns a new function. The returned function takes a number and multiplies it by <code>factor</code>. Test: <code>makeMultiplier(3)(5)</code> should log <code>15</code>.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-js2" spellcheck="false">// Write your code here
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-run" onclick="runEx('ex-js2','out-js2')">▶ Run</button>
+      <button class="btn btn-hint" onclick="showHint('hint-js2')">Hint</button>
+      <button class="btn btn-solution" onclick="setSolution('ex-js2',`const makeMultiplier = (factor) => (num) => num * factor;\nconst triple = makeMultiplier(3);\nconsole.log(triple(5));  // 15\nconsole.log(makeMultiplier(10)(7)); // 70`)">Solution</button>
+    </div>
+    <div class="hint-box" id="hint-js2">The outer function captures <code>factor</code> in its closure. The inner function uses <code>factor</code>. You can return an arrow function from an arrow function.</div>
+    <div class="output" id="out-js2"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('js-functions',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-js-functions">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== JS ARRAYS ===== -->
+<div id="js-arrays" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-js">JavaScript</span>
+    <h2>Arrays & Objects</h2>
+    <p>Master the array methods and object patterns you'll use every single day.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🗂️</span> Essential Array Methods</h3>
+<pre><span class="kw">const</span> <span class="const">nums</span> <span class="punct">= [</span><span class="num">1</span><span class="punct">,</span><span class="num">2</span><span class="punct">,</span><span class="num">3</span><span class="punct">,</span><span class="num">4</span><span class="punct">,</span><span class="num">5</span><span class="punct">];</span>
+
+<span class="cmt">// map — transform each element, returns new array</span>
+nums<span class="punct">.</span><span class="fn">map</span><span class="punct">(</span>n <span class="punct">=></span> n <span class="punct">*</span> <span class="num">2</span><span class="punct">);</span>           <span class="cmt">// [2,4,6,8,10]</span>
+
+<span class="cmt">// filter — keep elements that pass the test</span>
+nums<span class="punct">.</span><span class="fn">filter</span><span class="punct">(</span>n <span class="punct">=></span> n <span class="punct">%</span> <span class="num">2</span> <span class="punct">=== 0);</span>   <span class="cmt">// [2,4]</span>
+
+<span class="cmt">// reduce — collapse to a single value</span>
+nums<span class="punct">.</span><span class="fn">reduce</span><span class="punct">((</span>acc<span class="punct">,</span> n<span class="punct">) =></span> acc <span class="punct">+</span> n<span class="punct">,</span> <span class="num">0</span><span class="punct">);</span> <span class="cmt">// 15</span>
+
+<span class="cmt">// find / findIndex</span>
+nums<span class="punct">.</span><span class="fn">find</span><span class="punct">(</span>n <span class="punct">=></span> n <span class="punct">></span> <span class="num">3</span><span class="punct">);</span>           <span class="cmt">// 4</span>
+
+<span class="cmt">// some / every</span>
+nums<span class="punct">.</span><span class="fn">some</span><span class="punct">(</span>n <span class="punct">=></span> n <span class="punct">></span> <span class="num">4</span><span class="punct">);</span>           <span class="cmt">// true</span>
+nums<span class="punct">.</span><span class="fn">every</span><span class="punct">(</span>n <span class="punct">=></span> n <span class="punct">></span> <span class="num">0</span><span class="punct">);</span>          <span class="cmt">// true</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🔀</span> Destructuring & Spread</h3>
+<pre><span class="cmt">// Array destructuring</span>
+<span class="kw">const</span> <span class="punct">[</span><span class="const">first</span><span class="punct">,</span> <span class="const">second</span><span class="punct">,</span> <span class="punct">...</span><span class="const">rest</span><span class="punct">] = [</span><span class="num">1</span><span class="punct">,</span><span class="num">2</span><span class="punct">,</span><span class="num">3</span><span class="punct">,</span><span class="num">4</span><span class="punct">];</span>
+
+<span class="cmt">// Object destructuring with rename + default</span>
+<span class="kw">const</span> <span class="punct">{</span> <span class="const">name</span><span class="punct">:</span> <span class="const">userName</span> <span class="punct">=</span> <span class="str">"Guest"</span><span class="punct">, age } = user;</span>
+
+<span class="cmt">// Spread to merge objects (last wins)</span>
+<span class="kw">const</span> <span class="const">updated</span> <span class="punct">= {</span> <span class="punct">...</span>user<span class="punct">,</span> <span class="fn">age</span><span class="punct">:</span> <span class="num">30</span> <span class="punct">};</span>
+
+<span class="cmt">// Spread to clone/merge arrays</span>
+<span class="kw">const</span> <span class="const">all</span> <span class="punct">= [</span><span class="punct">...</span>arr1<span class="punct">,</span> <span class="punct">...</span>arr2<span class="punct">];</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 3</div>
+    <p>Given the array of products below, use <code>filter</code> and <code>map</code> to get the <strong>names</strong> of all products that cost more than 20. Log the result.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-js3" spellcheck="false">const products = [
+  { name: "Pen", price: 5 },
+  { name: "Laptop", price: 999 },
+  { name: "Notebook", price: 25 },
+  { name: "Eraser", price: 2 },
+  { name: "Monitor", price: 299 }
+];
+
+// Your code here
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-run" onclick="runEx('ex-js3','out-js3')">▶ Run</button>
+      <button class="btn btn-hint" onclick="showHint('hint-js3')">Hint</button>
+      <button class="btn btn-solution" onclick="setSolution('ex-js3',`const products = [\n  { name: 'Pen', price: 5 },\n  { name: 'Laptop', price: 999 },\n  { name: 'Notebook', price: 25 },\n  { name: 'Eraser', price: 2 },\n  { name: 'Monitor', price: 299 }\n];\nconst expensive = products\n  .filter(p => p.price > 20)\n  .map(p => p.name);\nconsole.log(expensive);`)">Solution</button>
+    </div>
+    <div class="hint-box" id="hint-js3">Chain: <code>products.filter(...).map(...)</code>. In filter, check <code>p.price &gt; 20</code>. In map, return <code>p.name</code>.</div>
+    <div class="output" id="out-js3"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('js-arrays',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-js-arrays">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== JS ASYNC ===== -->
+<div id="js-async" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-js">JavaScript</span>
+    <h2>Async / Promises</h2>
+    <p>JavaScript is single-threaded but non-blocking. Understanding the event loop and async patterns is critical.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">⏳</span> The Event Loop (briefly)</h3>
+    <p>JS runs on one thread. Async operations (fetch, timers) are handled by the browser/Node and callbacks are pushed to the event queue when done. The event loop processes the queue when the call stack is empty.</p>
+<pre><span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="str">"1"</span><span class="punct">);</span>
+<span class="fn">setTimeout</span><span class="punct">(() =></span> <span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="str">"2"</span><span class="punct">),</span> <span class="num">0</span><span class="punct">);</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="str">"3"</span><span class="punct">);</span>
+<span class="cmt">// Logs: 1, 3, 2  (even with 0ms timeout!)</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🤝</span> Promises & async/await</h3>
+<pre><span class="cmt">// Old way: Promise chains</span>
+<span class="fn">fetch</span><span class="punct">(</span>url<span class="punct">)</span>
+  <span class="punct">.</span><span class="fn">then</span><span class="punct">(</span>res <span class="punct">=></span> res<span class="punct">.</span><span class="fn">json</span><span class="punct">())</span>
+  <span class="punct">.</span><span class="fn">then</span><span class="punct">(</span>data <span class="punct">=></span> <span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span>data<span class="punct">))</span>
+  <span class="punct">.</span><span class="fn">catch</span><span class="punct">(</span>err <span class="punct">=></span> <span class="fn">console</span><span class="punct">.</span><span class="fn">error</span><span class="punct">(</span>err<span class="punct">));</span>
+
+<span class="cmt">// Modern: async/await (cleaner, still Promises)</span>
+<span class="kw">async function</span> <span class="fn">getUser</span><span class="punct">(</span>id<span class="punct">) {</span>
+  <span class="kw">try</span> <span class="punct">{</span>
+    <span class="kw">const</span> <span class="const">res</span> <span class="punct">=</span> <span class="kw">await</span> <span class="fn">fetch</span><span class="punct">(</span><span class="str">`/api/users/</span><span class="punct">${</span>id<span class="punct">}</span><span class="str">`</span><span class="punct">);</span>
+    <span class="kw">const</span> <span class="const">data</span> <span class="punct">=</span> <span class="kw">await</span> res<span class="punct">.</span><span class="fn">json</span><span class="punct">();</span>
+    <span class="kw">return</span> data<span class="punct">;</span>
+  <span class="punct">}</span> <span class="kw">catch</span> <span class="punct">(</span>err<span class="punct">) {</span>
+    <span class="fn">console</span><span class="punct">.</span><span class="fn">error</span><span class="punct">(</span><span class="str">"Failed:"</span><span class="punct">,</span> err<span class="punct">);</span>
+  <span class="punct">}</span>
+<span class="punct">}</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 4</div>
+    <p>Write an async function <code>delay(ms)</code> that returns a Promise resolving after <code>ms</code> milliseconds. Then write <code>run()</code> that logs "start", awaits a 1-second delay, then logs "done".</p>
+    <div class="editor-wrap">
+      <textarea id="ex-js4" spellcheck="false">// Hint: use new Promise((resolve) => setTimeout(resolve, ms))
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-run" onclick="runEx('ex-js4','out-js4')">▶ Run</button>
+      <button class="btn btn-hint" onclick="showHint('hint-js4')">Hint</button>
+      <button class="btn btn-solution" onclick="setSolution('ex-js4',`const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));\n\nasync function run() {\n  console.log('start');\n  await delay(1000);\n  console.log('done after 1 second');\n}\n\nrun();`)">Solution</button>
+    </div>
+    <div class="hint-box" id="hint-js4"><code>new Promise(resolve => setTimeout(resolve, ms))</code> creates a Promise that resolves after <code>ms</code> milliseconds.</div>
+    <div class="output" id="out-js4"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('js-async',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-js-async">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== ES6 ===== -->
+<div id="js-es6" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-js">JavaScript</span>
+    <h2>ES6+ Features</h2>
+    <p>Modern JavaScript syntax that you'll use constantly in React and everyday code.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">⚡</span> Optional Chaining & Nullish Coalescing</h3>
+<pre><span class="kw">const</span> <span class="const">user</span> <span class="punct">= {</span> <span class="fn">address</span><span class="punct">: {</span> <span class="fn">city</span><span class="punct">:</span> <span class="str">"Lagos"</span> <span class="punct">} };</span>
+
+<span class="cmt">// Optional chaining: won't throw if address is undefined</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span>user<span class="punct">?.address?.city</span><span class="punct">);</span>       <span class="cmt">// "Lagos"</span>
+<span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span>user<span class="punct">?.phone?.number</span><span class="punct">);</span>      <span class="cmt">// undefined (not error)</span>
+
+<span class="cmt">// Nullish coalescing: fallback only for null/undefined</span>
+<span class="kw">const</span> <span class="const">city</span> <span class="punct">=</span> user<span class="punct">?.address?.city ?? </span><span class="str">"Unknown"</span><span class="punct">;</span>
+<span class="kw">const</span> <span class="const">count</span> <span class="punct">=</span> <span class="num">0</span> <span class="punct">??</span> <span class="num">42</span><span class="punct">;</span>                 <span class="cmt">// 0 (not 42, because 0 !== null)</span>
+<span class="kw">const</span> <span class="const">count2</span> <span class="punct">=</span> <span class="num">0</span> <span class="punct">||</span> <span class="num">42</span><span class="punct">;</span>                <span class="cmt">// 42 (|| treats 0 as falsy)</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">📦</span> Modules (import/export)</h3>
+<pre><span class="cmt">// math.js — named exports</span>
+<span class="kw">export const</span> <span class="fn">add</span> <span class="punct">= (</span>a<span class="punct">,</span> b<span class="punct">) =></span> a <span class="punct">+</span> b<span class="punct">;</span>
+<span class="kw">export const</span> <span class="fn">sub</span> <span class="punct">= (</span>a<span class="punct">,</span> b<span class="punct">) =></span> a <span class="punct">-</span> b<span class="punct">;</span>
+<span class="kw">export default</span> <span class="kw">function</span> <span class="fn">multiply</span><span class="punct">(</span>a<span class="punct">,</span> b<span class="punct">) {</span> <span class="kw">return</span> a <span class="punct">*</span> b<span class="punct">; }</span>
+
+<span class="cmt">// app.js — imports</span>
+<span class="kw">import</span> multiply<span class="punct">,</span> <span class="punct">{</span> add<span class="punct">,</span> sub <span class="punct">}</span> <span class="kw">from</span> <span class="str">'./math.js'</span><span class="punct">;</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 5</div>
+    <p>Given the nested object below, safely get the <code>zipCode</code> using optional chaining. If it doesn't exist, default to <code>"N/A"</code> using nullish coalescing. Log the result.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-js5" spellcheck="false">const customer = {
+  name: "Tunde",
+  contact: {
+    email: "tunde@example.com"
+    // address intentionally missing
+  }
+};
+
+// Get customer.contact.address.zipCode safely
+// Should log "N/A" since address doesn't exist
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-run" onclick="runEx('ex-js5','out-js5')">▶ Run</button>
+      <button class="btn btn-hint" onclick="showHint('hint-js5')">Hint</button>
+      <button class="btn btn-solution" onclick="setSolution('ex-js5',`const customer = {\n  name: 'Tunde',\n  contact: {\n    email: 'tunde@example.com'\n  }\n};\n\nconst zip = customer?.contact?.address?.zipCode ?? 'N/A';\nconsole.log(zip); // N/A`)">Solution</button>
+    </div>
+    <div class="hint-box" id="hint-js5">Chain optional chaining: <code>customer?.contact?.address?.zipCode</code>. Then use <code>?? "N/A"</code> as fallback.</div>
+    <div class="output" id="out-js5"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('js-es6',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-js-es6">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== REACT INTRO ===== -->
+<div id="react-intro" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-react">React</span>
+    <h2>Components & JSX</h2>
+    <p>React's core idea: build UIs as a tree of reusable components. Each component is a function that returns UI.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🧩</span> A React Component</h3>
+<pre><span class="cmt">// A component is just a function returning JSX</span>
+<span class="kw">function</span> <span class="fn">UserCard</span><span class="punct">({</span> name<span class="punct">,</span> role<span class="punct">,</span> avatar <span class="punct">}) {</span>
+  <span class="kw">return</span> <span class="punct">(</span>
+    <span class="punct">&lt;</span><span class="fn">div</span> className<span class="punct">=</span><span class="str">"card"</span><span class="punct">&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">img</span> src<span class="punct">={</span>avatar<span class="punct">}</span> alt<span class="punct">={</span>name<span class="punct">}</span> <span class="punct">/&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">h2</span><span class="punct">&gt;{</span>name<span class="punct">}&lt;/</span><span class="fn">h2</span><span class="punct">&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">p</span><span class="punct">&gt;{</span>role<span class="punct">}&lt;/</span><span class="fn">p</span><span class="punct">&gt;</span>
+    <span class="punct">&lt;/</span><span class="fn">div</span><span class="punct">&gt;</span>
+  <span class="punct">);</span>
+<span class="punct">}</span>
+
+<span class="cmt">// Usage</span>
+<span class="punct">&lt;</span><span class="fn">UserCard</span> name<span class="punct">=</span><span class="str">"Grace"</span> role<span class="punct">=</span><span class="str">"Engineer"</span> avatar<span class="punct">=</span><span class="str">"/img.png"</span> <span class="punct">/&gt;</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">📋</span> JSX Rules</h3>
+    <p>JSX looks like HTML but compiles to JavaScript. Key differences: use <code>className</code> not <code>class</code>, self-close empty tags (<code>&lt;img /&gt;</code>), wrap multiple elements in a fragment (<code>&lt;&gt;...&lt;/&gt;</code>), use <code>{}</code> for JS expressions.</p>
+<pre><span class="kw">const</span> <span class="const">List</span> <span class="punct">= ({</span> items <span class="punct">}) =></span> <span class="punct">(</span>
+  <span class="punct">&lt;&gt;</span>
+    <span class="punct">&lt;</span><span class="fn">h1</span><span class="punct">&gt;</span>Items: <span class="punct">{</span>items<span class="punct">.</span>length<span class="punct">}&lt;/</span><span class="fn">h1</span><span class="punct">&gt;</span>
+    <span class="punct">&lt;</span><span class="fn">ul</span><span class="punct">&gt;</span>
+      <span class="punct">{</span>items<span class="punct">.</span><span class="fn">map</span><span class="punct">(</span>item <span class="punct">=></span> <span class="punct">(</span>
+        <span class="punct">&lt;</span><span class="fn">li</span> key<span class="punct">={</span>item<span class="punct">.</span>id<span class="punct">}&gt;{</span>item<span class="punct">.</span>name<span class="punct">}&lt;/</span><span class="fn">li</span><span class="punct">&gt;</span>
+      <span class="punct">))}</span>
+    <span class="punct">&lt;/</span><span class="fn">ul</span><span class="punct">&gt;</span>
+  <span class="punct">&lt;/&gt;</span>
+<span class="punct">);</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 6 — Conceptual</div>
+    <p>In your code editor (VS Code + Vite), create a <code>Badge</code> component that accepts <code>text</code> and <code>color</code> props and renders a styled span. Use it 3 times with different text/colors. Practice: add a conditional — show a "⭐ Featured" tag only if a <code>featured</code> prop is truthy.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-react1" spellcheck="false">// Pseudocode / notes — write the real code in VS Code
+// function Badge({ text, color, featured }) {
+//   return (...)
+// }
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-hint" onclick="showHint('hint-react1')">Show Answer Pattern</button>
+    </div>
+    <div class="hint-box" id="hint-react1">
+<code style="color:var(--accent3)">function Badge({ text, color, featured }) {
+  return (
+    &lt;span style={{ background: color, padding: '4px 10px', borderRadius: '99px' }}&gt;
+      {featured && '⭐ '}
+      {text}
+    &lt;/span&gt;
+  );
+}</code>
+    </div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('react-intro',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-react-intro">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== REACT HOOKS ===== -->
+<div id="react-hooks" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-react">React</span>
+    <h2>Hooks Deep Dive</h2>
+    <p>Hooks let functional components manage state, side effects, and context. Master these and you can build anything.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🪝</span> useState</h3>
+<pre><span class="kw">import</span> <span class="punct">{</span> useState <span class="punct">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="punct">;</span>
+
+<span class="kw">function</span> <span class="fn">Counter</span><span class="punct">() {</span>
+  <span class="kw">const</span> <span class="punct">[</span><span class="const">count</span><span class="punct">,</span> <span class="const">setCount</span><span class="punct">] =</span> <span class="fn">useState</span><span class="punct">(</span><span class="num">0</span><span class="punct">);</span>
+
+  <span class="kw">return</span> <span class="punct">(</span>
+    <span class="punct">&lt;</span><span class="fn">div</span><span class="punct">&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">p</span><span class="punct">&gt;</span>Count: <span class="punct">{</span>count<span class="punct">}&lt;/</span><span class="fn">p</span><span class="punct">&gt;</span>
+      <span class="cmt">{/* Use functional update when new state depends on old */}</span>
+      <span class="punct">&lt;</span><span class="fn">button</span> onClick<span class="punct">={()</span> <span class="punct">=></span> <span class="fn">setCount</span><span class="punct">(</span>c <span class="punct">=></span> c <span class="punct">+</span> <span class="num">1</span><span class="punct">)}&gt;</span>+<span class="punct">&lt;/</span><span class="fn">button</span><span class="punct">&gt;</span>
+    <span class="punct">&lt;/</span><span class="fn">div</span><span class="punct">&gt;</span>
+  <span class="punct">);</span>
+<span class="punct">}</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">⚡</span> useEffect</h3>
+    <p>Run side effects (fetch data, subscriptions, timers) after render. The dependency array controls when it re-runs.</p>
+<pre><span class="kw">import</span> <span class="punct">{</span> useState<span class="punct">,</span> useEffect <span class="punct">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="punct">;</span>
+
+<span class="kw">function</span> <span class="fn">UserProfile</span><span class="punct">({</span> userId <span class="punct">}) {</span>
+  <span class="kw">const</span> <span class="punct">[</span><span class="const">user</span><span class="punct">,</span> <span class="const">setUser</span><span class="punct">] =</span> <span class="fn">useState</span><span class="punct">(</span><span class="kw">null</span><span class="punct">);</span>
+
+  <span class="fn">useEffect</span><span class="punct">(() => {</span>
+    <span class="cmt">// Runs when userId changes</span>
+    <span class="fn">fetch</span><span class="punct">(</span><span class="str">`/api/users/</span><span class="punct">${</span>userId<span class="punct">}</span><span class="str">`</span><span class="punct">)</span>
+      <span class="punct">.</span><span class="fn">then</span><span class="punct">(</span>r <span class="punct">=></span> r<span class="punct">.</span><span class="fn">json</span><span class="punct">())</span>
+      <span class="punct">.</span><span class="fn">then</span><span class="punct">(</span><span class="const">setUser</span><span class="punct">);</span>
+    
+    <span class="cmt">// Cleanup function (return from useEffect)</span>
+    <span class="kw">return</span> <span class="punct">() =></span> <span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span><span class="str">"cleanup"</span><span class="punct">);</span>
+  <span class="punct">}, [</span>userId<span class="punct">]);</span> <span class="cmt">// dependency array</span>
+
+  <span class="kw">if</span> <span class="punct">(!</span>user<span class="punct">)</span> <span class="kw">return</span> <span class="punct">&lt;</span><span class="fn">p</span><span class="punct">&gt;</span>Loading...<span class="punct">&lt;/</span><span class="fn">p</span><span class="punct">&gt;;</span>
+  <span class="kw">return</span> <span class="punct">&lt;</span><span class="fn">h1</span><span class="punct">&gt;{</span>user<span class="punct">.</span>name<span class="punct">}&lt;/</span><span class="fn">h1</span><span class="punct">&gt;;</span>
+<span class="punct">}</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🎯</span> Custom Hooks</h3>
+    <p>Extract reusable stateful logic into custom hooks (functions starting with <code>use</code>).</p>
+<pre><span class="kw">function</span> <span class="fn">useLocalStorage</span><span class="punct">(</span>key<span class="punct">,</span> initial<span class="punct">) {</span>
+  <span class="kw">const</span> <span class="punct">[</span><span class="const">value</span><span class="punct">,</span> <span class="const">setValue</span><span class="punct">] =</span> <span class="fn">useState</span><span class="punct">(() => {</span>
+    <span class="kw">const</span> <span class="const">saved</span> <span class="punct">=</span> localStorage<span class="punct">.</span><span class="fn">getItem</span><span class="punct">(</span>key<span class="punct">);</span>
+    <span class="kw">return</span> saved <span class="punct">?</span> <span class="fn">JSON</span><span class="punct">.</span><span class="fn">parse</span><span class="punct">(</span>saved<span class="punct">) :</span> initial<span class="punct">;</span>
+  <span class="punct">});</span>
+
+  <span class="kw">const</span> <span class="const">set</span> <span class="punct">=</span> v <span class="punct">=></span> <span class="punct">{</span>
+    <span class="fn">setValue</span><span class="punct">(</span>v<span class="punct">);</span>
+    localStorage<span class="punct">.</span><span class="fn">setItem</span><span class="punct">(</span>key<span class="punct">,</span> <span class="fn">JSON</span><span class="punct">.</span><span class="fn">stringify</span><span class="punct">(</span>v<span class="punct">));</span>
+  <span class="punct">};</span>
+
+  <span class="kw">return</span> <span class="punct">[</span>value<span class="punct">,</span> set<span class="punct">];</span>
+<span class="punct">}</span>
+
+<span class="cmt">// Usage: same as useState but persisted!</span>
+<span class="kw">const</span> <span class="punct">[</span><span class="const">theme</span><span class="punct">,</span> <span class="const">setTheme</span><span class="punct">] =</span> <span class="fn">useLocalStorage</span><span class="punct">(</span><span class="str">'theme'</span><span class="punct">,</span> <span class="str">'dark'</span><span class="punct">);</span></pre>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q">What happens if you pass an empty array <code>[]</code> as the dependency array to <code>useEffect</code>?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="quiz(this,'wrong','Not every render — that would be no dependency array at all.')">The effect runs on every render</div>
+      <div class="quiz-opt" onclick="quiz(this,'correct','Correct! An empty [] means no dependencies, so the effect runs once after the first render — equivalent to componentDidMount.')">The effect runs once after mount only</div>
+      <div class="quiz-opt" onclick="quiz(this,'wrong','The effect will still run — just only once.')">The effect never runs</div>
+    </div>
+    <div class="quiz-feedback" id="qf2"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('react-hooks',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-react-hooks">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== REACT PATTERNS ===== -->
+<div id="react-patterns" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-react">React</span>
+    <h2>Patterns & Architecture</h2>
+    <p>These patterns separate beginner from senior React developers. Learn them, use them.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🏗️</span> Composition over Props Drilling</h3>
+<pre><span class="cmt">// BAD: prop drilling 3+ levels</span>
+<span class="punct">&lt;</span><span class="fn">App</span> user<span class="punct">={</span>user<span class="punct">}</span> <span class="punct">/&gt; → &lt;</span><span class="fn">Layout</span> user<span class="punct">={</span>user<span class="punct">}</span> <span class="punct">/&gt; → &lt;</span><span class="fn">Sidebar</span> user<span class="punct">={</span>user<span class="punct">}</span> <span class="punct">/&gt;</span>
+
+<span class="cmt">// GOOD: Context for global data</span>
+<span class="kw">const</span> <span class="const">UserContext</span> <span class="punct">=</span> <span class="fn">createContext</span><span class="punct">();</span>
+
+<span class="kw">function</span> <span class="fn">App</span><span class="punct">() {</span>
+  <span class="kw">return</span> <span class="punct">(</span>
+    <span class="punct">&lt;</span><span class="fn">UserContext</span><span class="punct">.</span><span class="fn">Provider</span> value<span class="punct">={</span>user<span class="punct">}&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">Layout</span> <span class="punct">/&gt;</span>
+    <span class="punct">&lt;/</span><span class="fn">UserContext</span><span class="punct">.</span><span class="fn">Provider</span><span class="punct">&gt;</span>
+  <span class="punct">);</span>
+<span class="punct">}</span>
+
+<span class="cmt">// Any child can consume without threading props</span>
+<span class="kw">const</span> <span class="const">user</span> <span class="punct">=</span> <span class="fn">useContext</span><span class="punct">(</span><span class="const">UserContext</span><span class="punct">);</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🔄</span> Controlled Components</h3>
+<pre><span class="cmt">// React controls the input value — always in sync with state</span>
+<span class="kw">function</span> <span class="fn">Form</span><span class="punct">() {</span>
+  <span class="kw">const</span> <span class="punct">[</span><span class="const">email</span><span class="punct">,</span> <span class="const">setEmail</span><span class="punct">] =</span> <span class="fn">useState</span><span class="punct">(</span><span class="str">""</span><span class="punct">);</span>
+
+  <span class="kw">const</span> <span class="fn">handleSubmit</span> <span class="punct">= (</span>e<span class="punct">) => {</span>
+    e<span class="punct">.</span><span class="fn">preventDefault</span><span class="punct">();</span>
+    <span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span>email<span class="punct">);</span>
+  <span class="punct">};</span>
+
+  <span class="kw">return</span> <span class="punct">(</span>
+    <span class="punct">&lt;</span><span class="fn">form</span> onSubmit<span class="punct">={</span>handleSubmit<span class="punct">}&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">input</span>
+        value<span class="punct">={</span>email<span class="punct">}</span>
+        onChange<span class="punct">={</span>e <span class="punct">=></span> <span class="fn">setEmail</span><span class="punct">(</span>e<span class="punct">.</span>target<span class="punct">.</span>value<span class="punct">)}</span>
+      <span class="punct">/&gt;</span>
+    <span class="punct">&lt;/</span><span class="fn">form</span><span class="punct">&gt;</span>
+  <span class="punct">);</span>
+<span class="punct">}</span></pre>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('react-patterns',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-react-patterns">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== REACT PERFORMANCE ===== -->
+<div id="react-performance" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-react">React</span>
+    <h2>Performance</h2>
+    <p>Know when to optimize — and when not to. Premature optimization is the root of all evil.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">⚡</span> memo, useCallback, useMemo</h3>
+<pre><span class="kw">import</span> <span class="punct">{</span> memo<span class="punct">,</span> useCallback<span class="punct">,</span> useMemo <span class="punct">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="punct">;</span>
+
+<span class="cmt">// memo: skip re-render if props unchanged</span>
+<span class="kw">const</span> <span class="const">ExpensiveList</span> <span class="punct">=</span> <span class="fn">memo</span><span class="punct">(({</span> items <span class="punct">}) =></span> <span class="punct">&lt;</span><span class="fn">ul</span><span class="punct">&gt;...&lt;/</span><span class="fn">ul</span><span class="punct">&gt;);</span>
+
+<span class="cmt">// useCallback: stable function reference</span>
+<span class="kw">const</span> <span class="const">handleClick</span> <span class="punct">=</span> <span class="fn">useCallback</span><span class="punct">(() => {</span>
+  <span class="fn">doSomething</span><span class="punct">(</span>id<span class="punct">);</span>
+<span class="punct">}, [</span>id<span class="punct">]);</span>
+
+<span class="cmt">// useMemo: memoize expensive computations</span>
+<span class="kw">const</span> <span class="const">sorted</span> <span class="punct">=</span> <span class="fn">useMemo</span><span class="punct">(() =></span>
+  <span class="punct">[...</span>items<span class="punct">].</span><span class="fn">sort</span><span class="punct">((</span>a<span class="punct">,</span>b<span class="punct">) =></span> a<span class="punct">.</span>name<span class="punct">.</span><span class="fn">localeCompare</span><span class="punct">(</span>b<span class="punct">.</span>name<span class="punct">))</span>
+<span class="punct">, [</span>items<span class="punct">]);</span>
+
+<span class="cmt">// Rule: only use these when you have a measured problem!</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🦥</span> Code Splitting & Lazy Loading</h3>
+<pre><span class="kw">import</span> <span class="punct">{</span> lazy<span class="punct">,</span> Suspense <span class="punct">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="punct">;</span>
+
+<span class="cmt">// Only loads when component is first rendered</span>
+<span class="kw">const</span> <span class="const">Dashboard</span> <span class="punct">=</span> <span class="fn">lazy</span><span class="punct">(() =></span> <span class="kw">import</span><span class="punct">(</span><span class="str">'./Dashboard'</span><span class="punct">));</span>
+
+<span class="kw">function</span> <span class="fn">App</span><span class="punct">() {</span>
+  <span class="kw">return</span> <span class="punct">(</span>
+    <span class="punct">&lt;</span><span class="fn">Suspense</span> fallback<span class="punct">={&lt;</span><span class="fn">p</span><span class="punct">&gt;</span>Loading...<span class="punct">&lt;/</span><span class="fn">p</span><span class="punct">&gt;}&gt;</span>
+      <span class="punct">&lt;</span><span class="fn">Dashboard</span> <span class="punct">/&gt;</span>
+    <span class="punct">&lt;/</span><span class="fn">Suspense</span><span class="punct">&gt;</span>
+  <span class="punct">);</span>
+<span class="punct">}</span></pre>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('react-performance',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-react-performance">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== CSS LAYOUT ===== -->
+<div id="css-layout" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-css">CSS</span>
+    <h2>Flexbox & Grid</h2>
+    <p>Two layout systems that handle 95% of your layout needs. Know both — they're complementary.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">➡️</span> Flexbox — one dimension</h3>
+<pre><span class="cmt">/* Flexbox: great for rows/columns of items */</span>
+<span class="fn">.container</span> <span class="punct">{</span>
+  <span class="kw">display</span><span class="punct">:</span> flex<span class="punct">;</span>
+  <span class="kw">flex-direction</span><span class="punct">:</span> row<span class="punct">;</span>        <span class="cmt">/* or column */</span>
+  <span class="kw">justify-content</span><span class="punct">:</span> space-between<span class="punct">;</span> <span class="cmt">/* main axis */</span>
+  <span class="kw">align-items</span><span class="punct">:</span> center<span class="punct">;</span>        <span class="cmt">/* cross axis */</span>
+  <span class="kw">gap</span><span class="punct">:</span> <span class="num">16px</span><span class="punct">;</span>
+  <span class="kw">flex-wrap</span><span class="punct">:</span> wrap<span class="punct">;</span>
+<span class="punct">}</span>
+<span class="fn">.item</span> <span class="punct">{</span> <span class="kw">flex</span><span class="punct">:</span> <span class="num">1</span><span class="punct">;</span> <span class="punct">}</span> <span class="cmt">/* grow to fill */</span></pre>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">⊞</span> Grid — two dimensions</h3>
+<pre><span class="cmt">/* Grid: great for full page/card layouts */</span>
+<span class="fn">.grid</span> <span class="punct">{</span>
+  <span class="kw">display</span><span class="punct">:</span> grid<span class="punct">;</span>
+  <span class="kw">grid-template-columns</span><span class="punct">:</span> <span class="fn">repeat</span><span class="punct">(</span><span class="num">3</span><span class="punct">,</span> <span class="num">1fr</span><span class="punct">);</span>  <span class="cmt">/* 3 equal cols */</span>
+  <span class="kw">gap</span><span class="punct">:</span> <span class="num">20px</span><span class="punct">;</span>
+<span class="punct">}</span>
+
+<span class="cmt">/* Responsive without media queries! */</span>
+<span class="fn">.responsive</span> <span class="punct">{</span>
+  <span class="kw">grid-template-columns</span><span class="punct">:</span> <span class="fn">repeat</span><span class="punct">(</span>auto-fit<span class="punct">,</span> <span class="fn">minmax</span><span class="punct">(</span><span class="num">250px</span><span class="punct">,</span> <span class="num">1fr</span><span class="punct">));</span>
+<span class="punct">}</span>
+
+<span class="cmt">/* Span multiple cells */</span>
+<span class="fn">.hero</span> <span class="punct">{</span> <span class="kw">grid-column</span><span class="punct">:</span> <span class="num">1</span> <span class="punct">/</span> <span class="num">-1</span><span class="punct">;</span> <span class="punct">}</span> <span class="cmt">/* full width */</span></pre>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('css-layout',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-css-layout">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== DOM ===== -->
+<div id="browser-dom" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-core">Browser</span>
+    <h2>DOM & Browser APIs</h2>
+    <p>Understanding the browser makes you a better React developer — React is just a layer on top of this.</p>
+  </div>
+
+  <div class="concept">
+    <h3><span class="icon">🌐</span> DOM Manipulation</h3>
+<pre><span class="cmt">// Select elements</span>
+<span class="kw">const</span> <span class="const">el</span> <span class="punct">=</span> document<span class="punct">.</span><span class="fn">querySelector</span><span class="punct">(</span><span class="str">'.card'</span><span class="punct">);</span>
+<span class="kw">const</span> <span class="const">all</span> <span class="punct">=</span> document<span class="punct">.</span><span class="fn">querySelectorAll</span><span class="punct">(</span><span class="str">'li'</span><span class="punct">);</span>
+
+<span class="cmt">// Modify</span>
+el<span class="punct">.</span>textContent <span class="punct">=</span> <span class="str">"New text"</span><span class="punct">;</span>
+el<span class="punct">.</span>classList<span class="punct">.</span><span class="fn">add</span><span class="punct">(</span><span class="str">'active'</span><span class="punct">);</span>
+el<span class="punct">.</span>style<span class="punct">.</span>display <span class="punct">=</span> <span class="str">'none'</span><span class="punct">;</span>
+
+<span class="cmt">// Events</span>
+el<span class="punct">.</span><span class="fn">addEventListener</span><span class="punct">(</span><span class="str">'click'</span><span class="punct">, (</span>e<span class="punct">) => {</span>
+  e<span class="punct">.</span><span class="fn">preventDefault</span><span class="punct">();</span>
+  <span class="fn">console</span><span class="punct">.</span><span class="fn">log</span><span class="punct">(</span>e<span class="punct">.</span>target<span class="punct">);</span>
+<span class="punct">});</span></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-label">✏️ Exercise 7 (Browser)</div>
+    <p>Open your browser console (F12). Select the first <code>h1</code> on any page with <code>document.querySelector('h1')</code> and change its text. Then add a click listener to <code>document.body</code> that logs the coordinates <code>e.clientX, e.clientY</code> of every click.</p>
+    <div class="editor-wrap">
+      <textarea id="ex-dom1" spellcheck="false">// Run this in your browser console (F12)
+const h1 = document.querySelector('h1');
+// Change the text:
+
+// Add click listener to body:
+document.body.addEventListener('click', (e) => {
+  // log e.clientX and e.clientY
+});
+</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-solution" onclick="setSolution('ex-dom1',`const h1 = document.querySelector('h1');\nif (h1) h1.textContent = 'I changed this!';\n\ndocument.body.addEventListener('click', (e) => {\n  console.log(\`Clicked at: \${e.clientX}, \${e.clientY}\`);\n});`)">Show Answer</button>
+    </div>
+    <div class="output" id="out-dom1"></div>
+  </div>
+
+  <div class="mark-done-row">
+    <button class="btn-done" onclick="markDone('browser-dom',this)">✓ Mark Complete</button>
+    <span class="done-msg" id="done-browser-dom">Section complete! 🎉</span>
+  </div>
+</div>
+
+<!-- ===== CHEAT SHEET ===== -->
+<div id="cheatsheet" class="section-page">
+  <div class="page-header">
+    <span class="page-tag tag-core">Reference</span>
+    <h2>Cheat Sheets</h2>
+    <p>Quick-reference cards for the most commonly used patterns.</p>
+  </div>
+
+  <div class="cheatsheet">
+    <div class="cs-card">
+      <h4>Array Methods</h4>
+      <pre><span class="fn">arr.map</span>(x => x*2)
+<span class="fn">arr.filter</span>(x => x>0)
+<span class="fn">arr.reduce</span>((a,c)=>a+c, 0)
+<span class="fn">arr.find</span>(x => x.id===id)
+<span class="fn">arr.some</span>(x => x>10)
+<span class="fn">arr.every</span>(x => x>0)
+<span class="fn">arr.flat</span>()
+<span class="fn">arr.flatMap</span>(x => [x,x])
+<span class="fn">arr.includes</span>(val)
+<span class="fn">arr.slice</span>(1, 3)
+<span class="fn">[...arr].sort</span>((a,b)=>a-b)</pre>
+    </div>
+
+    <div class="cs-card">
+      <h4>React Hooks</h4>
+      <pre><span class="fn">useState</span>(init)
+<span class="fn">useEffect</span>(fn, [deps])
+<span class="fn">useContext</span>(Context)
+<span class="fn">useRef</span>(init)
+<span class="fn">useReducer</span>(reducer, init)
+<span class="fn">useMemo</span>(() => val, [deps])
+<span class="fn">useCallback</span>(fn, [deps])
+<span class="fn">useId</span>()
+<span class="fn">useTransition</span>()
+<span class="fn">useDeferredValue</span>(val)</pre>
+    </div>
+
+    <div class="cs-card">
+      <h4>Destructuring</h4>
+      <pre><span class="cmt">// Array</span>
+<span class="kw">const</span> [a, b, ...rest] = arr
+
+<span class="cmt">// Object</span>
+<span class="kw">const</span> { x, y: z = 0 } = obj
+
+<span class="cmt">// In params</span>
+<span class="kw">function</span> <span class="fn">f</span>({ name, age }) {}
+
+<span class="cmt">// Nested</span>
+<span class="kw">const</span> { a: { b } } = obj</pre>
+    </div>
+
+    <div class="cs-card">
+      <h4>Async Patterns</h4>
+      <pre><span class="cmt">// async/await</span>
+<span class="kw">async function</span> <span class="fn">get</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(url)
+    <span class="kw">return await</span> r.<span class="fn">json</span>()
+  } <span class="kw">catch</span>(e) { ... }
+}
+
+<span class="cmt">// Parallel</span>
+<span class="kw">const</span> [a,b] = <span class="kw">await</span>
+  Promise.<span class="fn">all</span>([p1, p2])
+
+<span class="cmt">// Create promise</span>
+<span class="kw">new</span> <span class="fn">Promise</span>((res, rej)=>{})</pre>
+    </div>
+
+    <div class="cs-card">
+      <h4>Flexbox Quick Ref</h4>
+      <pre>display: flex
+flex-direction: row|column
+justify-content:
+  flex-start|center|
+  space-between|space-around
+align-items:
+  stretch|center|flex-end
+gap: 16px
+flex: 1 (grow)
+flex-wrap: wrap</pre>
+    </div>
+
+    <div class="cs-card">
+      <h4>ES6+ Syntax</h4>
+      <pre><span class="cmt">// Template literal</span>
+`Hello ${name}`
+
+<span class="cmt">// Optional chain</span>
+obj?.a?.b?.c
+
+<span class="cmt">// Nullish coalesce</span>
+val ?? 'default'
+
+<span class="cmt">// Spread</span>
+{ ...obj, key: val }
+[...arr1, ...arr2]
+
+<span class="cmt">// Short-circuit</span>
+isTrue && <span class="punct">&lt;</span>El <span class="punct">/&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const TOTAL = 11;
+const done = new Set();
+
+function goto(id, btn) {
+  document.querySelectorAll('.section-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function runEx(inputId, outputId) {
+  const code = document.getElementById(inputId).value;
+  const out = document.getElementById(outputId);
+  out.classList.add('show');
+  out.classList.remove('error', 'success');
+  const logs = [];
+  const origLog = console.log;
+  const origErr = console.error;
+  console.log = (...args) => {
+    logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' '));
+  };
+  console.error = (...args) => {
+    logs.push('Error: ' + args.join(' '));
+  };
+  try {
+    eval(code);
+    out.textContent = logs.length ? logs.join('\n') : '(no output — did you forget console.log?)';
+    out.classList.add('success');
+  } catch(e) {
+    out.textContent = '❌ ' + e.message;
+    out.classList.add('error');
+  } finally {
+    console.log = origLog;
+    console.error = origErr;
+  }
+}
+
+function showHint(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+
+function setSolution(inputId, code) {
+  document.getElementById(inputId).value = code;
+}
+
+function quiz(el, result, feedback) {
+  const opts = el.closest('.quiz-options').querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  el.classList.add(result);
+  const fb = el.closest('.quiz').querySelector('.quiz-feedback');
+  fb.textContent = (result === 'correct' ? '✅ ' : '❌ ') + feedback;
+  fb.classList.add('show');
+}
+
+function markDone(sectionId, btn) {
+  done.add(sectionId);
+  btn.classList.add('marked');
+  btn.textContent = '✓ Completed';
+  const msg = document.getElementById('done-' + sectionId);
+  if (msg) msg.classList.add('show');
+  // Update sidebar
+  const items = document.querySelectorAll('.sidebar-item');
+  items.forEach(item => {
+    if (item.getAttribute('onclick')?.includes(sectionId)) {
+      item.classList.add('done');
+    }
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = done.size;
+  document.getElementById('prog-text').textContent = `${count} / ${TOTAL}`;
+  document.getElementById('prog-fill').style.width = `${(count / TOTAL) * 100}%`;
+}
+</script>
+</body>
+</html>
